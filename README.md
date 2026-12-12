@@ -1,26 +1,18 @@
-# Rahmad — Global Output-Mix Probe (Phase 1)
+# BoostUp — eksperimen efek per aplikasi
 
-Paket aplikasi: `com.bostup.bm`  
-Target pengujian: Samsung M31 / Android 12.
+Versi ini menguji pemasangan `LoudnessEnhancer` pada **audio session milik aplikasi pemutar**.
 
-## Apa yang diubah
+## Cara kerja
+- Tidak memasang efek global pada session 0.
+- Mendengarkan `ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION` dan `ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION` dari aplikasi pemutar.
+- Sebagai jalur tambahan eksperimental, memantau `AudioPlaybackCallback` dan mencoba membaca session ID dari `AudioPlaybackConfiguration`.
+- Saat ID sesi tersedia, membuat `LoudnessEnhancer(sessionId)` untuk sesi tersebut.
+- Tidak mengambil audio lalu memutarnya ulang, sehingga versi ini tidak membuat jalur duplikasi audio sendiri.
 
-Versi ini sengaja menghapus jalur efek per-sesi, deteksi sesi tersembunyi, dan pemutar internal. Aplikasi hanya mencoba membuat `LoudnessEnhancer` pada audio session `0` (output mix), sehingga pengujian tidak lagi mencampur klaim dari beberapa jalur yang berbeda.
+## Batas yang harus diuji
+Android tidak menjamin semua aplikasi mengirim broadcast kontrol efek audio. Pembacaan session ID melalui refleksi juga dapat dibatasi oleh versi Android atau kebijakan non-SDK API. Karena itu, indikator aplikasi harus menunjukkan sesi yang benar-benar berhasil dipasangi efek; layanan aktif saja bukan bukti semua aplikasi terproses.
 
-Status aplikasi membedakan:
-- **Objek efek berhasil dibuat**: Android mengizinkan pembuatan objek efek session 0.
-- **Cakupan semua aplikasi**: tetap belum terbukti sampai diuji pada jalur output nyata. API aplikasi biasa tidak memberi hak untuk mengambil alih seluruh output Android.
-
-## Batas teknis penting
-
-Ini BELUM mengganti jalur pemutaran sistem dan tidak dapat menjamin seluruh aplikasi diproses. Android 12 menggunakan Audio HAL HIDL 7.0; implementasi penuh memerlukan integrasi pada build platform/vendor yang cocok dengan perangkat, termasuk konfigurasi audio policy/effects dan implementasi HAL. APK biasa tidak dapat mengganti AudioFlinger atau vendor Audio HAL.
-
-Referensi arsitektur resmi:
-- https://source.android.com/docs/core/audio/hidl-implement
-- https://source.android.com/docs/core/audio/implement
+Gain dibatasi 0–20 dB. Mulai dari nilai rendah saat pengujian untuk menghindari clipping.
 
 ## Build
-
-GitHub Actions: push ke `main`/`master`, lalu unduh artefak `Rahmad-debug-apk` dari tab Actions.
-
-Android Studio: buka folder proyek dan jalankan `assembleDebug`.
+Workflow GitHub Actions menjalankan `gradle assembleDebug` dan mengunggah APK debug sebagai artifact.
