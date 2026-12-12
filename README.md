@@ -1,18 +1,17 @@
-# BoostUp — eksperimen efek per aplikasi
+# BoostUp — eksperimen global output mix
 
-Versi ini menguji pemasangan `LoudnessEnhancer` pada **audio session milik aplikasi pemutar**.
+Versi ini mencoba memasang efek pada **audio session 0 (global output mix)**:
+- `DynamicsProcessing(0, 0, config)` untuk jalur pemrosesan output global (Android API 28+).
+- `LoudnessEnhancer(0)` untuk gain global yang diatur dari slider.
+- `AudioPlaybackCallback` hanya memantau jumlah playback aktif; callback tidak mengambil isi audio.
+- Tidak memakai `AudioRecord`, tidak menangkap lalu memutar ulang audio, dan tidak membuat jalur duplikasi sendiri.
 
-## Cara kerja
-- Tidak memasang efek global pada session 0.
-- Mendengarkan `ACTION_OPEN_AUDIO_EFFECT_CONTROL_SESSION` dan `ACTION_CLOSE_AUDIO_EFFECT_CONTROL_SESSION` dari aplikasi pemutar.
-- Sebagai jalur tambahan eksperimental, memantau `AudioPlaybackCallback` dan mencoba membaca session ID dari `AudioPlaybackConfiguration`.
-- Saat ID sesi tersedia, membuat `LoudnessEnhancer(sessionId)` untuk sesi tersebut.
-- Tidak mengambil audio lalu memutarnya ulang, sehingga versi ini tidak membuat jalur duplikasi audio sendiri.
+## Batas penting
+Pemasangan efek pada session 0 tidak dijamin oleh Android. Keberhasilan bergantung pada versi Android, implementasi vendor, dan kebijakan audio effect perangkat. Status aplikasi membedakan efek yang berhasil dibuat dari yang gagal. Callback playback hanya bukti aktivitas pemutaran, bukan bukti bahwa efek global benar-benar terdengar pada semua aplikasi.
 
-## Batas yang harus diuji
-Android tidak menjamin semua aplikasi mengirim broadcast kontrol efek audio. Pembacaan session ID melalui refleksi juga dapat dibatasi oleh versi Android atau kebijakan non-SDK API. Karena itu, indikator aplikasi harus menunjukkan sesi yang benar-benar berhasil dipasangi efek; layanan aktif saja bukan bukti semua aplikasi terproses.
+`DynamicsProcessing` memerlukan Android API 28 atau lebih baru. Pada API 26–27, hanya percobaan `LoudnessEnhancer(0)` yang dilakukan.
 
-Gain dibatasi 0–20 dB. Mulai dari nilai rendah saat pengujian untuk menghindari clipping.
+Mulai dari gain rendah. Gain positif dapat menyebabkan clipping pada materi audio tertentu.
 
 ## Build
-Workflow GitHub Actions menjalankan `gradle assembleDebug` dan mengunggah APK debug sebagai artifact.
+GitHub Actions menjalankan `gradle assembleDebug` dan mengunggah APK debug sebagai artifact.
